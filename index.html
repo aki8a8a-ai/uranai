@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 <style>
-/* Layout: 1-column phone app (max 430px). Header + 2 tabs (おみくじ / タロット) + bottom tab bar. */
+/* Layout: 1-column phone app (max 430px). Header + 2 tabs (タロット / カード図鑑) + bottom tab bar. */
 :root{
   --bg:#F6F1E7; --surface:#FFFDF8; --sunk:#ECE4D4; --ink:#2A2118; --muted:#7A6C5B; --line:#E0D5C2;
   --accent:#B8322A; --accent-ink:#FFF8F0; --accent-soft:#F6DCD6; --gold:#B88A2E; --gold-soft:#F3E6C6;
@@ -50,34 +50,6 @@ h1{font-family:var(--f-title);font-size:24px;line-height:1.4;margin:6px 0 4px;fo
 .btn:disabled{opacity:.45;cursor:default}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn:focus-visible,.seg button:focus-visible,nav button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-
-/* ---------- Omikuji ---------- */
-.stage{display:grid;place-items:center;padding:20px 0 26px}
-.box{position:relative;width:120px;height:190px}
-.box .body{position:absolute;inset:26px 0 0;background:linear-gradient(90deg,#8E1F18,var(--accent) 45%,#8E1F18);border-radius:8px;box-shadow:inset 0 0 0 3px rgba(0,0,0,.12);display:grid;place-items:center}
-.box .body span{writing-mode:vertical-rl;font-family:var(--f-title);font-weight:800;font-size:28px;color:#FFF3DC;letter-spacing:.15em;background:rgba(0,0,0,.12);padding:10px 6px;border:1.5px solid #E9C77B;border-radius:4px}
-.box .lid{position:absolute;inset:0 6px auto;height:30px;background:#6E1712;border-radius:6px 6px 2px 2px}
-.box .stick{position:absolute;left:50%;top:-4px;width:10px;height:70px;margin-left:-5px;background:#E8D3A6;border-radius:3px;transform:translateY(40px);opacity:0;transition:transform .5s cubic-bezier(.2,1.4,.4,1),opacity .2s}
-.box.out .stick{transform:translateY(-42px);opacity:1}
-.box.shake{animation:shake .14s ease-in-out infinite alternate}
-@keyframes shake{from{transform:rotate(-12deg) translateX(-6px)}to{transform:rotate(12deg) translateX(6px)}}
-@media (prefers-reduced-motion:reduce){.box.shake{animation:none}}
-
-.slip{margin-top:4px;background:var(--card-face);color:#2A2118;border-radius:6px;border:1px solid #D9C9A6;box-shadow:0 10px 30px rgba(0,0,0,.12);overflow:hidden;animation:unfold .6s ease-out both}
-@keyframes unfold{from{opacity:0;transform:translateY(-10px) scaleY(.6)}to{opacity:1;transform:none}}
-.slip-head{display:flex;align-items:stretch;border-bottom:2px solid #B8322A}
-.slip-no{writing-mode:vertical-rl;background:#B8322A;color:#FFF3DC;font-family:var(--f-title);font-weight:700;font-size:13px;padding:12px 8px;letter-spacing:.1em}
-.slip-rank{flex:1;text-align:center;padding:14px 10px 10px}
-.slip-rank .r{font-family:var(--f-title);font-weight:800;font-size:56px;line-height:1.1;color:#B8322A;letter-spacing:.1em}
-.slip-rank .r.low{color:#4A4A5A}
-.slip-rank .poem{font-family:var(--f-title);font-size:13px;color:#5A4B38;margin-top:6px}
-.slip dl{display:grid;grid-template-columns:auto 1fr;margin:0;font-size:14px}
-.slip dt,.slip dd{padding:9px 12px;border-bottom:1px dashed #E0D2B4;margin:0}
-.slip dt{font-family:var(--f-title);font-weight:700;color:#B8322A;white-space:nowrap}
-.lucky{display:flex;gap:8px;padding:12px;flex-wrap:wrap;background:#F6EEDA}
-.lucky span{font-size:12px;background:#FFFBF0;border:1px solid #E0D2B4;border-radius:999px;padding:3px 10px}
-.note{font-size:12px;color:var(--muted);text-align:center;margin:12px 0 0}
-.actions{display:flex;flex-direction:column;gap:10px;margin-top:16px}
 
 /* ---------- Tarot ---------- */
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--sunk);border-radius:999px;padding:4px;margin-bottom:16px}
@@ -137,16 +109,10 @@ h1{font-family:var(--f-title);font-size:24px;line-height:1.4;margin:6px 0 4px;fo
 .summary{background:var(--gold-soft);border-color:transparent}
 .summary h3{font-family:var(--f-title);margin:0 0 6px;font-size:16px}
 
-/* ---------- History ---------- */
-.hist{margin-top:22px}
-.hist h2{font-size:13px;color:var(--muted);margin:0 0 8px;font-weight:700;letter-spacing:.06em}
-.hist ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.hist li{display:flex;justify-content:space-between;font-size:13px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
-.hist li b{font-family:var(--f-title)}
 
 /* ---------- Bottom nav ---------- */
 nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav .in{max-width:430px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+nav .in{max-width:430px;margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr)}
 
 /* ---------- Animations ---------- */
 .tcard.dealt:not(.flipped){animation:deal .55s cubic-bezier(.2,.9,.3,1.2) both var(--d,0ms),float 3s ease-in-out infinite calc(.6s + var(--d,0ms))}
@@ -167,7 +133,6 @@ nav .in{max-width:430px;margin:0 auto;display:grid;grid-template-columns:repeat(
 .petals i{position:absolute;top:-24px;width:10px;height:8px;background:#F4B6C2;border-radius:80% 0 80% 0;opacity:.75;animation:fall linear infinite}
 @keyframes fall{to{transform:translate(var(--sx),110vh) rotate(540deg)}}
 main,header,nav{position:relative;z-index:2}
-.slip{animation:unfold .6s ease-out both}
 .reading{animation:fade .5s ease both}
 
 /* ---------- Gallery / modal ---------- */
@@ -203,15 +168,6 @@ nav button[aria-current="page"]{color:var(--accent)}
 /* タブ切り替え */
 main section:not([hidden]){animation:tabin .35s ease both}
 @keyframes tabin{from{opacity:0;transform:translateY(8px)}}
-/* おみくじ：ランクの押印、各項目の順次表示、ラッキー項目のポップ */
-.slip-rank .r{display:inline-block;animation:stamp .65s cubic-bezier(.2,1.4,.4,1) .55s both}
-@keyframes stamp{0%{opacity:0;transform:scale(2.4) rotate(-10deg)}55%{opacity:1}100%{opacity:1;transform:none}}
-.slip-rank .poem{animation:fade .6s ease 1s both}
-.slip dl>*{animation:fade .45s ease both;animation-delay:calc(1.1s + var(--i,0) * 70ms)}
-.lucky span{animation:popin .45s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(1.9s + var(--i,0) * 120ms)}
-@keyframes popin{from{opacity:0;transform:scale(.5)}}
-.box.out .lid{animation:lidhop .5s ease both}
-@keyframes lidhop{40%{transform:translateY(-8px)}}
 /* タロット：めくり終わりの光、結果の登場 */
 .tcard.aura .front{animation:aura 1.8s ease-in-out 3}
 @keyframes aura{50%{box-shadow:0 0 22px 6px rgba(226,184,90,.9)}}
@@ -259,7 +215,7 @@ main section:not([hidden]){animation:tabin .35s ease both}
   .op-title h2,.op-title p{animation:none!important}
 }
 @media (prefers-reduced-motion:reduce){
-  main section,.slip-rank .r,.slip-rank .poem,.slip dl>*,.lucky span,.box.out .lid,.tcard.aura .front,.reading,.reading .kw,.summary::after,.modal .mcard .inner{animation:none!important}
+  main section,.tcard.aura .front,.reading,.reading .kw,.summary::after,.modal .mcard .inner{animation:none!important}
 }
 </style>
 </head>
@@ -276,29 +232,8 @@ main section:not([hidden]){animation:tabin .35s ease both}
   </header>
 
   <main>
-    <!-- おみくじ -->
-    <section id="omikuji">
-      <h1>今日のおみくじ</h1>
-      <p class="lead">箱を振って、今日の運勢を占いましょう。おみくじは一日一回まで。</p>
-      <div class="stage">
-        <div class="box" id="box" aria-hidden="true">
-          <div class="stick"></div>
-          <div class="lid"></div>
-          <div class="body"><span>御神籤</span></div>
-        </div>
-      </div>
-      <div id="slipArea"></div>
-      <div class="actions">
-        <button class="btn" id="drawBtn">おみくじを引く</button>
-      </div>
-      <div class="hist" id="histWrap" hidden>
-        <h2>これまでの結果</h2>
-        <ul id="hist"></ul>
-      </div>
-    </section>
-
     <!-- タロット -->
-    <section id="tarot" hidden>
+    <section id="tarot">
       <h1>タロット占い</h1>
       <p class="lead">大アルカナ22枚から、心を静めて引きましょう。</p>
       <div class="seg" role="group" aria-label="スプレッド">
@@ -335,11 +270,7 @@ main section:not([hidden]){animation:tabin .35s ease both}
 
   <nav>
     <div class="in">
-      <button data-tab="omikuji" aria-current="page">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 7h10v14H7z"/><path d="M10 3h4v4h-4z"/><path d="M10 11h4M10 14.5h4M10 18h4"/></svg>
-        おみくじ
-      </button>
-      <button data-tab="tarot">
+      <button data-tab="tarot" aria-current="page">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="5" width="10" height="15" rx="1.5" transform="rotate(-8 9 12.5)"/><rect x="10" y="4" width="10" height="15" rx="1.5" transform="rotate(8 15 11.5)"/><path d="M15 9.5l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z"/></svg>
         タロット
       </button>
@@ -381,172 +312,6 @@ document.querySelectorAll("nav button").forEach(b => b.addEventListener("click",
   window.scrollTo(0, 0);
 }));
 try{ const t = sessionStorage.getItem("tab"); if (t) document.querySelector(`nav [data-tab="${t}"]`)?.click(); }catch(e){}
-
-/* ===== おみくじ ===== */
-const RANKS = [
-  { r:"大吉", w:16, tone:5, poem:"春風に 花ひらく道 迷いなし" },
-  { r:"中吉", w:20, tone:4, poem:"雲間より 光さしこむ 朝の空" },
-  { r:"小吉", w:20, tone:3, poem:"小さき芽 水を絶やさず 待つがよし" },
-  { r:"吉",   w:18, tone:3, poem:"ゆく川の 流れに任せ 舟を出す" },
-  { r:"末吉", w:14, tone:2, poem:"冬枯れの 枝にもやがて 花の時" },
-  { r:"凶",   w:9,  tone:1, poem:"雨の夜も 明けぬためしは なかりけり" },
-  { r:"大凶", w:3,  tone:0, poem:"底を見て 後は昇るの みと知る" },
-];
-// tone: 0(最悪)〜5(最良) 毎に各項目の文言
-const ITEMS = {
-  "願望": [
-    ["今は焦らず、時を待つべし","高望みを控えれば道は開ける"],
-    ["思い通りにはいかぬ。準備を重ねよ","人の助けを借りれば叶う兆し"],
-    ["半ばは叶う。欲張らぬこと","遅れても必ず叶う"],
-    ["努力次第で叶う","地道に続ければ形になる"],
-    ["思いのほか早く叶う","周りの後押しで叶う"],
-    ["望み通り叶う。迷わず進め","大いに叶う。感謝を忘れずに"],
-  ],
-  "恋愛": [
-    ["今は自分を磨く時","焦ると縁が遠のく。落ち着いて"],
-    ["相手の気持ちを先に考えよ","言葉選びに気をつけよ"],
-    ["素直な一言が距離を縮める","友人の縁から良き出会いあり"],
-    ["誠実であれば想いは伝わる","共通の趣味が鍵となる"],
-    ["思わぬ所に良縁あり","勇気を出せば実る"],
-    ["良縁に恵まれる。迷わず進め","想いが通じ合う最良の時"],
-  ],
-  "仕事": [
-    ["無理をせず基本に立ち返れ","ミスに注意。確認を怠るな"],
-    ["焦らず一つずつ片付けよ","目上の助言に耳を傾けよ"],
-    ["小さな成果を積み重ねよ","段取りを整えれば吉"],
-    ["努力が評価される","協力者を得て順調"],
-    ["新しい挑戦に吉あり","実力を発揮できる好機"],
-    ["大いに成果あり。積極的に動け","昇進・抜擢の兆しあり"],
-  ],
-  "金運": [
-    ["散財に注意。財布の紐を締めよ","貸し借りは避けるべし"],
-    ["衝動買いを慎め","出費が重なる。計画的に"],
-    ["堅実に貯めれば吉","小さな臨時収入あり"],
-    ["収支安定。無駄を省けばなお良し","自己投資に吉"],
-    ["思わぬ収入の兆し","買い物運良し"],
-    ["財運大いに開ける","巡り巡って福が来る"],
-  ],
-  "健康": [
-    ["無理は禁物。休息を第一に","食生活を見直すべし"],
-    ["疲れを溜めぬよう注意","睡眠を大切に"],
-    ["軽い運動を心がけよ","季節の変わり目に注意"],
-    ["おおむね良好","規則正しい生活で吉"],
-    ["気力充実。活動的に過ごせ","体調良好"],
-    ["心身ともに健やか","すこぶる好調"],
-  ],
-  "待ち人": [
-    ["来ず。こちらから動くべし","便りなし。気長に待て"],
-    ["遅れて来る","連絡は来るが時間がかかる"],
-    ["来るが遅し","思わぬ形で便りあり"],
-    ["来る","近いうちに便りあり"],
-    ["早く来る","嬉しい知らせを伴って来る"],
-    ["すぐ来る。喜びあり","来たる。良き縁を運ぶ"],
-  ],
-  "失せ物": [
-    ["見つかりにくい。諦めも肝心","遠くにあり"],
-    ["出るが時間がかかる","人に尋ねよ"],
-    ["低い所を探せ","思わぬ所から出る"],
-    ["出る","身の回りを探せば出る"],
-    ["すぐ見つかる","人の手から戻る"],
-    ["必ず出る。心配無用","探さずとも出てくる"],
-  ],
-};
-const COLORS = ["朱色","藍色","若草色","山吹色","桜色","白","紫","金色","水色","橙色","深緑","生成り"];
-const THINGS = ["手鏡","お守り","ハンカチ","温かいお茶","文房具","花","鈴","和菓子","手帳","香り","古い写真","傘"];
-const PLACES = ["神社","川辺","本屋","喫茶店","公園","海","駅前","高台","図書館","自宅の窓辺"];
-
-function drawRank(){
-  const total = RANKS.reduce((s,x)=>s+x.w,0);
-  let n = Math.random() * total;
-  for (const x of RANKS){ if ((n -= x.w) < 0) return x; }
-  return RANKS[0];
-}
-function makeFortune(){
-  const rank = drawRank();
-  const items = {};
-  for (const [k, arr] of Object.entries(ITEMS)){
-    // 項目ごとに少しだけ揺らぎを持たせる（±1）
-    const t = Math.max(0, Math.min(5, rank.tone + pick([-1,0,0,0,1])));
-    items[k] = pick(arr[t]);
-  }
-  return {
-    date: todayKey(),
-    no: Math.floor(Math.random()*100)+1,
-    rank: rank.r, poem: rank.poem, items,
-    lucky: { color: pick(COLORS), item: pick(THINGS), place: pick(PLACES) }
-  };
-}
-function renderSlip(f){
-  const kanji = n => { const d="〇一二三四五六七八九"; if(n===100) return "百"; const t=Math.floor(n/10), o=n%10; return (t? (t>1?d[t]:"")+"十":"") + (o? d[o] : (t?"":"〇")); };
-  const low = ["凶","大凶"].includes(f.rank);
-  $("#slipArea").innerHTML = `
-    <div class="slip" role="region" aria-label="おみくじの結果">
-      <div class="slip-head">
-        <div class="slip-no">第${kanji(f.no)}番</div>
-        <div class="slip-rank">
-          <div class="r ${low?"low":""}">${f.rank}</div>
-          <div class="poem">${f.poem}</div>
-        </div>
-      </div>
-      <dl>${Object.entries(f.items).map(([k,v],n)=>`<dt style="--i:${n}">${k}</dt><dd style="--i:${n}">${v}</dd>`).join("")}</dl>
-      <div class="lucky">
-        <span style="--i:0">ラッキーカラー：${f.lucky.color}</span>
-        <span style="--i:1">ラッキーアイテム：${f.lucky.item}</span>
-        <span style="--i:2">吉方の場所：${f.lucky.place}</span>
-      </div>
-    </div>
-    ${low ? `<p class="note">凶は「これから良くなる」しるし。気を引き締めて過ごしましょう。</p>` : ""}`;
-}
-function renderHistory(){
-  // 今日の分は結果表示に出ているので、過去の分だけを並べる
-  const h = store.get("omikuji_hist", []).filter(x => x.date !== todayKey());
-  $("#histWrap").hidden = h.length < 1;
-  $("#hist").innerHTML = h.slice(0, 7).map(x => `<li><span>${fmtDate(x.date)}</span><b>${x.rank}</b></li>`).join("");
-}
-function lockOmikuji(){
-  const btn = $("#drawBtn");
-  btn.disabled = true;
-  btn.textContent = "今日はもう引きました（また明日）";
-  $("#box").classList.add("out");
-}
-function initOmikuji(){
-  const h = store.get("omikuji_hist", []);
-  if (h[0] && h[0].date === todayKey()){ renderSlip(h[0]); lockOmikuji(); }
-  renderHistory();
-}
-// 日付をまたいで開きっぱなしだった場合、翌日になったら引き直せるようにする
-let shownDay = todayKey();
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden || shownDay === todayKey() || shaking) return;
-  shownDay = todayKey();
-  $("#today").textContent = new Date().toLocaleDateString("ja-JP", { month:"long", day:"numeric", weekday:"short" });
-  $("#slipArea").innerHTML = "";
-  $("#box").classList.remove("out");
-  $("#drawBtn").disabled = false; $("#drawBtn").textContent = "おみくじを引く";
-  renderHistory();
-});
-let shaking = false;
-$("#drawBtn").addEventListener("click", () => {
-  const box = $("#box"), btn = $("#drawBtn");
-  shaking = true;
-  btn.disabled = true; btn.textContent = "シャカシャカ…";
-  $("#slipArea").innerHTML = "";
-  box.classList.remove("out"); box.classList.add("shake");
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  setTimeout(() => {
-    box.classList.remove("shake");
-    box.classList.add("out");
-    setTimeout(() => {
-      const f = makeFortune();
-      const h = store.get("omikuji_hist", []);
-      h.unshift(f); store.set("omikuji_hist", h.slice(0, 30));
-      renderSlip(f); renderHistory(); lockOmikuji(); shaking = false;
-      if (f.rank === "大吉") setTimeout(() => { const r = document.querySelector(".slip-rank .r"); if (r) burst(r); }, 900);
-      $("#slipArea").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-    }, reduce ? 0 : 650);
-  }, reduce ? 0 : 1400);
-});
-initOmikuji();
 
 /* ===== タロット（大アルカナ22枚） ===== */
 const TAROT = [
