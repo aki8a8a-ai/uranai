@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#0E1A3F">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LLAGタロット占い</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* Layout: 1-column phone app (max 430px). Header + 2 tabs (タロット / カード図鑑) + bottom tab bar. */
+:root{
+  /* ブルー × 金 */
+  --bg:#0E1A3F; --surface:#17284F; --sunk:#10204A; --ink:#F3ECD6; --muted:#A8B5D6; --line:#2D4580;
+  --accent:#E2B85A; --accent-ink:#0E1A3F; --accent-soft:#2A3F78; --gold:#E2B85A; --gold-soft:#1C3166;
+  --card-back:#10286E; --card-back2:#3563C9; --card-face:#FFFBF0;
+  --f-title:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-body:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  --r:16px; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(ellipse at 50% -10%,#254183 0,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{max-width:430px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 10px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-family:var(--f-title);font-weight:800;font-size:19px;letter-spacing:.06em}
+.brand b{color:var(--accent)}
+.date{font-size:12px;color:var(--muted)}
+.hd-r{display:flex;align-items:center;gap:10px}
+.musicbtn{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;padding:0}
+.musicbtn svg{width:18px;height:18px}
+.musicbtn[aria-pressed="true"] .off,.musicbtn[aria-pressed="false"] .wave{display:none}
+.musicbtn[aria-pressed="false"]{color:var(--muted)}
+.musicbtn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+main{flex:1;padding:4px 16px 120px}
+section[hidden]{display:none}
+h1{font-family:var(--f-title);font-size:24px;line-height:1.4;margin:6px 0 4px;font-weight:800}
+.lead{color:var(--muted);font-size:13px;margin:0 0 18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:14px 18px;background:linear-gradient(135deg,#F3D98B,#D9AE45 55%,#C8962F);color:var(--accent-ink);font-weight:700;font-size:16px;box-shadow:0 4px 14px rgba(226,184,90,.3);letter-spacing:.05em;transition:transform .1s,opacity .2s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:focus-visible,.seg button:focus-visible,nav button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* ---------- Tarot ---------- */
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--sunk);border-radius:999px;padding:4px;margin-bottom:16px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:9px;font-weight:700;font-size:14px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.question{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:12px 14px;font:inherit;margin-bottom:16px}
+.spread{display:flex;justify-content:center;gap:10px;min-height:230px;align-items:flex-start;padding:6px 0 14px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:6px;flex:0 1 120px}
+.slot .label{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.08em}
+.tcard{width:100%;max-width:120px;aspect-ratio:2/3;perspective:800px;border:0;padding:0;background:none}
+.tcard .inner{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.3,.8,.3,1);transform-style:preserve-3d}
+.tcard.flipped .inner{transform:rotateY(180deg)}
+.tcard .face{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.tcard .back{background:radial-gradient(circle at 50% 50%,var(--card-back2),var(--card-back) 70%);border:3px solid var(--gold);display:grid;place-items:center}
+.tcard .back::before{content:"";position:absolute;inset:8px;border:1px solid rgba(226,184,90,.55);border-radius:6px}
+.tcard .back svg{width:55%;opacity:.9}
+.tcard .front{transform:rotateY(180deg);background:var(--card-face);color:#2A2118;border:3px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 4px}
+.tcard .front.art{padding:0;justify-content:flex-end;background:#14285F}
+.tcard .front.art .pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;filter:saturate(1.08) contrast(1.04)}
+.tcard .front.art .pic[src*="butler"],.tcard .front.art .pic[src*="harvest"]{object-position:50% 4%;filter:none}
+.tcard .front.art::after{content:"";position:absolute;inset:4px;border:1px solid rgba(226,184,90,.8);border-radius:6px;pointer-events:none}
+.tcard .front.art .wrap{position:relative;height:auto;justify-content:flex-end;gap:0;padding:26px 4px 6px;background:linear-gradient(transparent,rgba(20,18,40,.88) 55%);color:#FFF8E6}
+.tcard .front.art .num{position:absolute;top:5px;left:0;right:0;text-align:center;color:#FFF;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.tcard .front.art .en{color:#E2D3AE}
+.tcard.rev .front.art .wrap{transform:none}
+.tcard.rev .front.art .pic{transform:rotate(180deg)}
+.tcard .front.full{padding:0;border:0;background:#14285F;display:block}
+.tcard .front.full .pic{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.tcard.rev .front.full .pic{transform:rotate(180deg)}
+.tcard .front.glyph{padding:0;color:#FFF8E6;background:radial-gradient(circle at 50% 36%,var(--c2,#6B5FB8) 0,var(--c1,#26234A) 72%)}
+.tcard .front.glyph::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 36%,rgba(255,255,255,.07) 0 6deg,transparent 6deg 18deg);pointer-events:none}
+.tcard .front.glyph::after{content:"";position:absolute;inset:4px;border:1px solid rgba(226,184,90,.8);border-radius:6px;pointer-events:none}
+.tcard .front.glyph .wrap{position:relative;padding:8px 4px 8px}
+.tcard .front.glyph .num{color:#FFF;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.tcard .front.glyph .sym{color:#FFF8E6;font-size:50px;text-shadow:0 0 16px rgba(255,236,190,.85),0 2px 4px rgba(0,0,0,.4);font-family:"Zen Kaku Gothic New","Hiragino Sans","Apple Symbols","Noto Sans Symbols 2",sans-serif}
+.tcard .front.glyph .en{color:#E8DAB4}
+.tcard .front .num{font-family:var(--f-title);font-weight:700;font-size:13px;color:#7A5A1E}
+.tcard .front .sym{font-size:40px;line-height:1;color:#3B3570}
+.tcard .front .nm{font-family:var(--f-title);font-weight:800;font-size:13px;text-align:center;line-height:1.3}
+.tcard .front .en{font-size:9px;letter-spacing:.06em;color:#7A6C5B;text-transform:uppercase}
+.tcard.rev .front .wrap{transform:rotate(180deg)}
+.tcard .front .wrap{display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:100%;width:100%}
+.tcard:not(.flipped){animation:float 3s ease-in-out infinite}
+.tcard:not(.flipped):nth-child(2){animation-delay:.4s}
+@keyframes float{50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.tcard .inner{transition:none}.tcard:not(.flipped){animation:none}}
+.hint{text-align:center;color:var(--muted);font-size:13px;margin:0 0 12px}
+.readings{display:flex;flex-direction:column;gap:12px;margin-top:4px}
+.reading{animation:fade .5s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.reading .top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.reading .pos{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:1px 9px}
+.reading h3{font-family:var(--f-title);font-size:18px;margin:0}
+.reading .ori{font-size:12px;color:var(--muted)}
+.reading .kw{font-size:12px;color:var(--gold);font-weight:700;margin-bottom:4px}
+.reading p{margin:0;font-size:14px}
+.summary{background:var(--gold-soft);border-color:transparent}
+.summary h3{font-family:var(--f-title);margin:0 0 6px;font-size:16px}
+
+
+/* ---------- Bottom nav ---------- */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav .in{max-width:430px;margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr)}
+
+/* ---------- Animations ---------- */
+.tcard.dealt:not(.flipped){animation:deal .55s cubic-bezier(.2,.9,.3,1.2) both var(--d,0ms),float 3s ease-in-out infinite calc(.6s + var(--d,0ms))}
+.slot{--d:0ms}
+@keyframes deal{from{opacity:0;transform:translateY(-60px) rotate(-14deg) scale(.7)}to{opacity:1;transform:none}}
+.tcard.shuffling{animation:shuf .9s ease-in-out both}
+@keyframes shuf{0%,100%{transform:translateX(0) rotate(0)}20%{transform:translateX(-14px) rotate(-6deg)}40%{transform:translateX(14px) rotate(6deg)}60%{transform:translateX(-10px) rotate(-4deg)}80%{transform:translateX(10px) rotate(4deg)}}
+.front .sheen{position:absolute;inset:0;pointer-events:none;border-radius:8px;overflow:hidden}
+.front .sheen::before{content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);opacity:0}
+.tcard.flipped .front .sheen::before,.gallery .tcard .front .sheen::before{animation:sheen 2.8s ease-in-out .7s infinite}
+@keyframes sheen{0%{left:-60%;opacity:0}12%{opacity:1}35%{left:130%;opacity:1}36%,100%{left:130%;opacity:0}}
+.tcard.flipped{animation:pop .5s ease .25s both}
+@keyframes pop{40%{transform:scale(1.07)}}
+.burst{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:20}
+.burst i{position:absolute;width:7px;height:7px;margin:-3.5px;background:var(--gold);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:spark .9s ease-out forwards}
+@keyframes spark{from{transform:translate(0,0) scale(1.3);opacity:1}to{transform:translate(var(--x),var(--y)) scale(.2) rotate(180deg);opacity:0}}
+.petals{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.petals i{position:absolute;top:-24px;width:10px;height:8px;background:#F0D48A;border-radius:80% 0 80% 0;opacity:.75;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(var(--sx),110vh) rotate(540deg)}}
+main,header,nav{position:relative;z-index:2}
+.reading{animation:fade .5s ease both}
+
+/* ---------- Gallery / modal ---------- */
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px}
+.gallery .tcard{display:block;cursor:pointer;animation:fade .5s ease both;animation-delay:var(--d,0ms)}
+.gallery .tcard .inner{transform:rotateY(180deg)}
+.gallery .tcard:active{transform:scale(.97)}
+.gallery .tcard.rev{animation:none}
+.gallery .tcard:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:10px}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(10,8,20,.6);display:flex;align-items:flex-end;justify-content:center;animation:fadein .2s ease}
+.modal[hidden]{display:none}
+@keyframes fadein{from{opacity:0}}
+.sheet{position:relative;width:100%;max-width:430px;max-height:90vh;overflow:auto;background:var(--surface);border-radius:20px 20px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom,0px));animation:slideup .35s cubic-bezier(.2,.9,.3,1) both;display:flex;flex-direction:column;align-items:center;gap:8px}
+@keyframes slideup{from{transform:translateY(40px);opacity:0}}
+.sheet .close{position:absolute;right:12px;top:10px;width:36px;height:36px;border-radius:50%;border:0;background:var(--sunk);font-size:20px;line-height:1}
+.mcard{width:150px;margin:2px 0 6px}
+.mcard .tcard{display:block;width:100%;max-width:none;animation:none}
+.mcard .tcard .inner{transform:rotateY(180deg)}
+.sheet h3{font-family:var(--f-title);font-size:22px;margin:0}
+.mkw{font-size:13px;color:var(--gold);font-weight:700}
+.mbox{align-self:stretch;background:var(--sunk);border-radius:12px;padding:10px 14px}
+.mbox b{font-size:12px;letter-spacing:.08em;color:var(--accent)}
+.mbox p{margin:2px 0 0;font-size:14px}
+@media (prefers-reduced-motion:reduce){
+  .tcard.dealt:not(.flipped),.tcard.shuffling,.tcard.flipped,.petals,.sheet,.gallery .tcard,.front .sheen::before{animation:none!important}
+  .petals{display:none}
+}
+nav button{border:0;background:none;padding:10px 0 12px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--muted)}
+nav button svg{width:24px;height:24px}
+nav button[aria-current="page"]{color:var(--accent)}
+
+/* ---------- 追加アニメーション ---------- */
+/* タブ切り替え */
+main section:not([hidden]){animation:tabin .35s ease both}
+@keyframes tabin{from{opacity:0;transform:translateY(8px)}}
+/* タロット：めくり終わりの光、結果の登場 */
+.tcard.aura .front{animation:aura 1.8s ease-in-out 3}
+@keyframes aura{50%{box-shadow:0 0 22px 6px rgba(226,184,90,.9)}}
+.reading{animation:rise .6s cubic-bezier(.2,.9,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.97)}}
+.reading .kw{animation:fade .6s ease .35s both}
+.summary{position:relative;overflow:hidden}
+.summary::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:shimmer 1.6s ease 1s 2 both;pointer-events:none}
+@keyframes shimmer{from{left:-60%}to{left:140%}}
+/* カード図鑑の詳細：裏から表へめくる */
+.modal:not([hidden]) .mcard .inner{animation:flipin .8s cubic-bezier(.3,.8,.3,1) .15s both}
+@keyframes flipin{from{transform:rotateY(0deg)}}
+/* ---------- OP（10秒） ---------- */
+.op{position:fixed;inset:0;z-index:100;overflow:hidden;cursor:pointer;color:#FFF8E6;
+  background:radial-gradient(ellipse at 50% 45%,#2C55B0 0,#14285F 45%,#060C24 100%);
+  animation:opout 1s ease 9s both}
+.op.skip{animation:opout .35s ease both}
+@keyframes opout{to{opacity:0;visibility:hidden}}
+.op-stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#FFF3C8;opacity:0;animation:twinkle 2.4s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.9;transform:scale(1.6)}}
+.op-stage{position:absolute;inset:0;pointer-events:none}
+/* カードの山：1枚ずつ回転しながら中心へ */
+.op-ring{position:absolute;left:50%;top:41%;width:0;height:0}
+.op-card{position:absolute;left:-62px;top:-93px;width:124px;height:186px;border-radius:8px;object-fit:fill;
+  box-shadow:0 0 18px rgba(226,184,90,.55),0 6px 14px rgba(0,0,0,.45);
+  animation:flyin 1.15s cubic-bezier(.25,.75,.3,1) calc(.5s + var(--i) * .29s) both}
+@keyframes flyin{
+  from{opacity:0;transform:perspective(900px) translate(var(--sx),var(--sy)) rotateY(0deg) rotateZ(-50deg) scale(.35)}
+  18%{opacity:1}
+  to{opacity:1;transform:perspective(900px) translate(var(--dx),var(--dy)) rotateY(720deg) rotateZ(var(--rz)) scale(1)}}
+.op-ring{animation:deckglow 1.6s ease 7.5s both}
+@keyframes deckglow{50%{filter:drop-shadow(0 0 22px rgba(244,200,100,.95)) brightness(1.15)}}
+.op-glow{position:absolute;left:50%;top:41%;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;
+  background:radial-gradient(circle,#FFF6D8 0,rgba(244,200,100,.7) 25%,rgba(244,200,100,0) 66%);opacity:0;animation:glowrun 1.8s ease 7.4s both;pointer-events:none}
+@keyframes glowrun{from{opacity:0;transform:scale(.1)}30%{opacity:.95;transform:scale(1.05)}to{opacity:.25;transform:scale(1.25)}}
+.op-title{position:absolute;left:0;right:0;top:67%;text-align:center;pointer-events:none}
+.op-title h2{margin:0;font-family:var(--f-title);font-weight:800;font-size:40px;line-height:1.35;letter-spacing:.1em;text-shadow:0 0 24px rgba(244,200,100,.9);animation:titlein 1.4s cubic-bezier(.2,.9,.3,1) 7.7s both}
+.op-title h2 b{color:#F0CF7A}
+.op-title p{margin:8px 0 0;font-size:14px;letter-spacing:.35em;color:#E2D3AE;animation:fade 1s ease 8.5s both}
+@keyframes titlein{from{opacity:0;letter-spacing:.6em;transform:scale(1.15);filter:blur(6px)}}
+.op-skip{position:absolute;right:14px;top:calc(env(safe-area-inset-top,0px) + 12px);border:1px solid rgba(255,248,230,.5);background:rgba(0,0,0,.25);color:#FFF8E6;border-radius:999px;padding:5px 14px;font-size:12px;letter-spacing:.1em;z-index:2}
+@media (prefers-reduced-motion:reduce){
+  .op{animation:none}
+  .op-ring,.op-glow,.op-stars{display:none}
+  .op-title h2,.op-title p{animation:none!important}
+}
+@media (prefers-reduced-motion:reduce){
+  main section,.tcard.aura .front,.reading,.reading .kw,.summary::after,.modal .mcard .inner{animation:none!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">LLAGタロット<b>占い</b></div>
+    <div class="hd-r">
+      <div class="date" id="today"></div>
+      <button class="musicbtn" id="musicBtn" type="button" aria-pressed="true" aria-label="音楽">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- タロット -->
+    <section id="tarot">
+      <h1>LLAGタロット占い</h1>
+      <p class="lead">大アルカナ22枚から、心を静めて引きましょう。</p>
+      <div class="seg" role="group" aria-label="スプレッド">
+        <button aria-pressed="true" data-spread="1">ワンオラクル</button>
+        <button aria-pressed="false" data-spread="3">過去・現在・未来</button>
+      </div>
+      <input class="question" id="question" placeholder="占いたいこと（任意）例：今の仕事はうまくいく？" maxlength="60">
+      <div class="spread" id="spread"></div>
+      <p class="hint" id="hint"></p>
+      <div class="actions">
+        <button class="btn" id="shuffleBtn">シャッフルして引く</button>
+      </div>
+      <div class="readings" id="readings"></div>
+    </section>
+
+    <!-- カード図鑑 -->
+    <section id="zukan" hidden>
+      <h1>カード図鑑</h1>
+      <p class="lead">大アルカナ22枚の一覧です。タップすると意味を読めます。</p>
+      <div class="gallery" id="gallery"></div>
+    </section>
+  </main>
+
+  <div class="modal" id="modal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+      <button class="close" id="mClose" aria-label="閉じる">×</button>
+      <div class="mcard" id="mCard"></div>
+      <h3 id="mTitle"></h3>
+      <div class="mkw" id="mKw"></div>
+      <div class="mbox"><b>正位置</b><p id="mUp"></p></div>
+      <div class="mbox rv"><b>逆位置</b><p id="mRev"></p></div>
+    </div>
+  </div>
+
+  <nav>
+    <div class="in">
+      <button data-tab="tarot" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="5" width="10" height="15" rx="1.5" transform="rotate(-8 9 12.5)"/><rect x="10" y="4" width="10" height="15" rx="1.5" transform="rotate(8 15 11.5)"/><path d="M15 9.5l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z"/></svg>
+        タロット
+      </button>
+      <button data-tab="zukan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2"/></svg>
+        カード図鑑
+      </button>
+    </div>
+  </nav>
+</div>
+
+<!-- OP：カードが1枚ずつ回転しながら中心に集まり、タイトルが現れる（10秒） -->
+<div class="op" id="op" role="presentation">
+  <div class="op-stars" id="opStars" aria-hidden="true"></div>
+  <div class="op-stage" aria-hidden="true"><div class="op-ring" id="opRing"></div></div>
+  <div class="op-glow" aria-hidden="true"></div>
+  <div class="op-title"><h2>LLAG<br>タロット<b>占い</b></h2></div>
+  <button class="op-skip" id="opSkip" type="button">スキップ</button>
+</div>
+
+<script>
+/* ===== helpers ===== */
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const fmtDate = k => { const [y,m,d] = k.split("-"); return `${+m}月${+d}日`; };
+$("#today").textContent = new Date().toLocaleDateString("ja-JP", { month:"long", day:"numeric", weekday:"short" });
+
+/* ===== tabs ===== */
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("nav button").forEach(x => x.removeAttribute("aria-current"));
+  b.setAttribute("aria-current", "page");
+  document.querySelectorAll("main section").forEach(s => s.hidden = s.id !== b.dataset.tab);
+  try{ sessionStorage.setItem("tab", b.dataset.tab); }catch(e){}
+  window.scrollTo(0, 0);
+}));
+try{ const t = sessionStorage.getItem("tab"); if (t) document.querySelector(`nav [data-tab="${t}"]`)?.click(); }catch(e){}
+
+/* ===== タロット（大アルカナ22枚） ===== */
+const TAROT = [
+  ["0","愚者","The Fool","☆","自由・始まり・冒険",
+    "新しい一歩を踏み出す時。計算よりも直感を信じて、身軽に動くことで道が開けます。",
+    "無計画・軽率","勢いだけで動くと足元をすくわれそう。一度立ち止まり、準備を整えましょう。"],
+  ["I","魔術師","The Magician","∞","創造・才能・スタート",
+    "必要なものはすでに手の中に。アイデアを形にする力が高まっています。",
+    "空回り・自信不足","力はあるのに活かせていない状態。小さく始めて自信を取り戻して。"],
+  ["II","女教皇","The High Priestess","☾","直感・知性・静けさ",
+    "答えは自分の内側に。焦って動くより、静かに観察し学ぶことが吉。",
+    "神経質・思い込み","考えすぎて視野が狭くなっています。信頼できる人に相談を。"],
+  ["III","女帝","The Empress","♀","豊かさ・愛情・実り",
+    "愛情と豊かさに恵まれる時。自分を満たすことが周りの幸せにもつながります。",
+    "浪費・甘え","心地よさに流されがち。与えることと受け取ることのバランスを。"],
+  ["IV","皇帝","The Emperor","♔","安定・責任・リーダーシップ",
+    "主導権を握り、計画的に進めることで成果が出ます。決断力を発揮して。",
+    "独断・頑固","自分のやり方に固執しすぎかも。周りの声にも耳を傾けて。"],
+  ["V","教皇","The Hierophant","✠","信頼・伝統・導き",
+    "目上の人や経験者の助言が鍵に。ルールや基本を大切にすると安定します。",
+    "形式主義・孤立","型にはまりすぎて息苦しさを感じているかも。自分なりの答えを探して。"],
+  ["VI","恋人","The Lovers","♡","選択・調和・ときめき",
+    "心が動く出会いや選択の時。本当に大切にしたいものを素直に選びましょう。",
+    "迷い・誘惑","どっちつかずで迷いが続きそう。優先順位をはっきりさせて。"],
+  ["VII","戦車","The Chariot","➶","前進・勝利・意志",
+    "強い意志で突き進めば勝利をつかめます。迷わずアクセルを踏んで。",
+    "暴走・挫折","勢い任せで方向を見失いがち。目的を再確認してから進んで。"],
+  ["VIII","力","Strength","∞","勇気・忍耐・優しさ",
+    "力ずくではなく、優しさと粘り強さで状況を動かせます。",
+    "自信喪失・弱気","不安に負けそうな時。小さな成功体験を積み重ねて。"],
+  ["IX","隠者","The Hermit","✧","内省・探求・知恵",
+    "一人の時間で自分と向き合うと、大切な答えが見つかります。",
+    "孤独・閉鎖的","殻にこもりすぎています。少しだけ外の世界に目を向けて。"],
+  ["X","運命の輪","Wheel of Fortune","☸","転機・チャンス・好転",
+    "流れが変わる転機。巡ってきたチャンスは迷わずつかみましょう。",
+    "停滞・タイミングのずれ","今は流れに逆らわず、次の波を待つのが得策。"],
+  ["XI","正義","Justice","⚖","公平・判断・バランス",
+    "冷静で公正な判断が良い結果を生みます。誠実さが評価される時。",
+    "不公平・偏り","感情に流された判断に注意。事実をもう一度確かめて。"],
+  ["XII","吊るされた男","The Hanged Man","⟟","忍耐・視点の転換",
+    "今は動けなくても、それは学びの時間。見方を変えると新しい発見が。",
+    "徒労・無駄な我慢","報われない我慢は手放して。別の方法を考えてみて。"],
+  ["XIII","死神","Death","☠","終わりと再生・変化",
+    "一つのことが終わり、新しく生まれ変わる時。古いものを手放す勇気を。",
+    "未練・変化への抵抗","終わったことにしがみついているかも。手放せば次が来ます。"],
+  ["XIV","節制","Temperance","⚱","調和・バランス・節度",
+    "無理のないペースが一番。異なるものをうまく混ぜ合わせると吉。",
+    "不調和・やりすぎ","生活のバランスが崩れ気味。休息と活動のリズムを整えて。"],
+  ["XV","悪魔","The Devil","⛧","誘惑・執着・欲望",
+    "欲望や執着に縛られていないか見直す時。自覚することが自由への第一歩。",
+    "解放・断ち切る","悪い習慣や関係から抜け出すチャンスが来ています。"],
+  ["XVI","塔","The Tower","⚡","突然の変化・崩壊",
+    "予想外の出来事が起きても、それは古い枠組みを壊して再出発するため。",
+    "緊張・回避","大きな衝撃は避けられそう。ただし根本の問題は見直して。"],
+  ["XVII","星","The Star","★","希望・願い・ひらめき",
+    "希望の光が差し込む時。願いを言葉にすると叶いやすくなります。",
+    "失望・理想が高すぎる","理想と現実の差に落ち込みがち。小さな希望を大切に。"],
+  ["XVIII","月","The Moon","☽","不安・曖昧・潜在意識",
+    "先が見えず不安な時期。焦らず、直感と夢のメッセージに耳を傾けて。",
+    "霧が晴れる","もやもやしていたことが少しずつ明らかに。真実が見えてきます。"],
+  ["XIX","太陽","The Sun","☀","成功・喜び・活力",
+    "明るいエネルギーに満ちた最高の時。自信を持って自分を表現して。",
+    "空元気・延期","喜びは少し先送りに。それでも基本的には良い流れです。"],
+  ["XX","審判","Judgement","♫","復活・再評価・目覚め",
+    "過去の努力が報われ、再チャレンジのチャンスが訪れます。",
+    "後悔・決断の先送り","過去にとらわれず、今できる決断をしましょう。"],
+  ["XXI","世界","The World","◯","完成・達成・統合",
+    "物事が完成し、満ち足りた状態に。次のステージへの準備も整っています。",
+    "未完成・あと一歩","ゴールはもうすぐ。最後の詰めを丁寧に。"],
+].map(([num,name,en,sym,kw,up,rkw,rev]) => ({num,name,en,sym,kw,up,rkw,rev}));
+// カード画像（名前・番号・枠まで描かれた完成札）。画像が無い/読めない場合は記号表示に戻る
+const ART = {
+  "愚者": "../assets/tarot/major/00-fool.jpg",
+  "魔術師": "../assets/tarot/major/01-magician.jpg",
+  "女教皇": "../assets/tarot/major/02-priestess.jpg",
+  "女帝": "../assets/tarot/major/03-empress.jpg",
+  "皇帝": "../assets/tarot/major/04-emperor.jpg",
+  "教皇": "../assets/tarot/major/05-hierophant.jpg",
+  "恋人": "../assets/tarot/major/06-lovers.jpg",
+  "戦車": "../assets/tarot/major/07-chariot.jpg",
+  "力": "../assets/tarot/major/08-strength.jpg",
+  "隠者": "../assets/tarot/major/09-hermit.jpg",
+  "運命の輪": "../assets/tarot/major/10-wheel.jpg",
+  "正義": "../assets/tarot/major/11-justice.jpg",
+  "吊るされた男": "../assets/tarot/major/12-hanged.jpg",
+  "死神": "../assets/tarot/major/13-death.jpg",
+  "節制": "../assets/tarot/major/14-temperance.jpg",
+  "悪魔": "../assets/tarot/major/15-devil.jpg",
+  "塔": "../assets/tarot/major/16-tower.jpg",
+  "星": "../assets/tarot/major/17-star.jpg",
+  "月": "../assets/tarot/major/18-moon.jpg",
+  "太陽": "../assets/tarot/major/19-sun.jpg",
+  "審判": "../assets/tarot/major/20-judgement.jpg",
+  "世界": "../assets/tarot/major/21-world.jpg",
+};
+
+// 絵柄のないカードのテーマ色 [外側, 中心の光]
+const THEME = {
+  "教皇":[ "#4A2E16","#C99A3E"], "正義":["#1B3358","#7FA8D9"], "吊るされた男":["#17413F","#6BB8A8"],
+  "死神":["#14141F","#6B4B8A"], "悪魔":["#33101A","#B23A3A"], "塔":["#241A38","#E08A2E"],
+  "月":["#141C44","#8FA3E0"], "審判":["#35244F","#E7C16A"], "世界":["#0D3F32","#E2B85A"],
+  "運命の輪":["#33245A","#D0A040"],
+};
+const SPREADS = { "1": ["今のあなたへ"], "3": ["過去","現在","未来"] };
+let spreadType = "1", drawn = [], flippedCount = 0;
+
+const backSVG = `<svg viewBox="0 0 60 60" fill="none" stroke="#E2B85A" stroke-width="1.5"><circle cx="30" cy="30" r="20"/><circle cx="30" cy="30" r="12"/><path d="M30 4v8M30 48v8M4 30h8M48 30h8M12 12l6 6M42 42l6 6M48 12l-6 6M12 48l6-6"/><path d="M30 22l2.4 5 5.6.8-4 3.9.9 5.5L30 34.6l-4.9 2.6.9-5.5-4-3.9 5.6-.8z" fill="#E2B85A" stroke="none"/></svg>`;
+
+function shuffleDraw(n){
+  const idx = TAROT.map((_,i)=>i);
+  for (let i = idx.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [idx[i],idx[j]] = [idx[j],idx[i]]; }
+  return idx.slice(0, n).map(i => ({ card: TAROT[i], reversed: Math.random() < 0.35 }));
+}
+// カード表面のHTML（スプレッドと図鑑で共通）
+function cardFace(c){
+  const art = ART[c.name];
+  const meta = `<div class="num">${c.num}</div>`;
+  const nm = `<div><div class="nm">${c.name}</div><div class="en">${c.en}</div></div>`;
+  if (art) return `<div class="face front full"><img class="pic" src="${art}" alt="${c.name}" onerror="this.remove()"><i class="sheen"></i></div>`;
+  const t = THEME[c.name] || [];
+  return `<div class="face front glyph" style="--c1:${t[0]||"#26234A"};--c2:${t[1]||"#6B5FB8"}"><div class="wrap">${meta}<div class="sym">${c.sym}</div>${nm}</div><i class="sheen"></i></div>`;
+}
+function renderSpread(){
+  const pos = SPREADS[spreadType];
+  $("#spread").innerHTML = pos.map((p,i) => {
+    const d = drawn[i];
+    return `<div class="slot" style="--d:${i*130}ms">
+      <div class="label">${p}</div>
+      <button class="tcard ${d ? "dealt":""} ${d && d.reversed ? "rev":""}" data-i="${i}" ${d ? "" : "disabled"} aria-label="${p}のカードをめくる">
+        <div class="inner"><div class="face back">${backSVG}</div>${d ? cardFace(d.card) : `<div class="face front"></div>`}</div>
+      </button>
+    </div>`;
+  }).join("");
+  document.querySelectorAll(".tcard").forEach(el => el.addEventListener("click", () => flip(+el.dataset.i, el)));
+  $("#hint").textContent = drawn.length ? (drawn.length > 1 ? "カードを全部めくると、最後に結果が表示されます" : "カードをタップしてめくってください") : "";
+}
+function flip(i, el){
+  if (el.classList.contains("flipped")) return;
+  el.classList.add("flipped");
+  el.setAttribute("aria-label", `${SPREADS[spreadType][i]}：${drawn[i].card.name}（${drawn[i].reversed?"逆位置":"正位置"}）`);
+  flippedCount++;
+  if (flippedCount < drawn.length){
+    $("#hint").textContent = `あと${drawn.length - flippedCount}枚めくると、結果が表示されます`;
+  } else {
+    // 全部めくり終わったら、最後に意味をまとめて表示する
+    $("#hint").textContent = "";
+    const token = shuffleToken;
+    // 全カードが光り、順にきらめく
+    document.querySelectorAll("#spread .tcard").forEach((c, k) => {
+      c.classList.add("aura");
+      setTimeout(() => { if (token === shuffleToken) burst(c); }, 500 + k * 220);
+    });
+    setTimeout(() => {
+      if (token !== shuffleToken) return;
+      drawn.forEach((_, k) => addReading(k));
+      if (drawn.length > 1) addSummary();
+      document.querySelectorAll("#readings .reading").forEach((r, k) => r.style.animationDelay = (k * 150) + "ms");
+      $("#readings").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900);
+    $("#shuffleBtn").disabled = false;
+    $("#shuffleBtn").textContent = "もう一度引く";
+  }
+}
+function addReading(i){
+  const d = drawn[i], c = d.card;
+  const el = document.createElement("div");
+  el.className = "card reading";
+  el.style.order = i;
+  el.innerHTML = `
+    <div class="top"><span class="pos">${SPREADS[spreadType][i]}</span><h3>${c.num}. ${c.name}</h3><span class="ori">${d.reversed ? "逆位置" : "正位置"}</span></div>
+    <div class="kw">${d.reversed ? c.rkw : c.kw}</div>
+    <p>${d.reversed ? c.rev : c.up}</p>`;
+  $("#readings").appendChild(el);
+}
+function addSummary(){
+  const ups = drawn.filter(d => !d.reversed).length;
+  const fut = drawn[2];
+  const q = $("#question").value.trim();
+  const tone = ups === 3 ? "流れはとても良好です。今の方向性を信じて進みましょう。"
+             : ups === 2 ? "おおむね良い流れ。逆位置のカードが示す点だけ気をつければ大丈夫。"
+             : ups === 1 ? "課題もありますが、気づけた今が変わるチャンスです。"
+             : "立ち止まって見直す時期。焦らず、一つずつ整えていきましょう。";
+  const el = document.createElement("div");
+  el.className = "card summary reading";
+  el.style.order = 9;
+  el.innerHTML = `<h3>総合メッセージ</h3><p>${q ? `「${escapeHTML(q)}」について、` : ""}${tone}未来の「${fut.card.name}」は${fut.reversed ? `「${fut.card.rkw}」に注意を` : `「${fut.card.kw}」`}と告げています。</p>`;
+  $("#readings").appendChild(el);
+}
+function escapeHTML(s){ return s.replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])); }
+
+let shuffleToken = 0;   // シャッフル中にスプレッドを切り替えた時、古い配札を捨てる
+function resetTarot(){
+  shuffleToken++;
+  drawn = []; flippedCount = 0;
+  $("#readings").innerHTML = "";
+  $("#shuffleBtn").disabled = false;
+  $("#shuffleBtn").textContent = "シャッフルして引く";
+  renderSpread();
+}
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  spreadType = b.dataset.spread;
+  resetTarot();
+}));
+$("#shuffleBtn").addEventListener("click", () => {
+  const btn = $("#shuffleBtn");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  btn.disabled = true; btn.textContent = "シャッフル中…";
+  $("#readings").innerHTML = "";
+  drawn = []; flippedCount = 0;
+  renderSpread();                       // 裏向きのカードを並べて
+  const back = document.querySelectorAll("#spread .tcard");
+  back.forEach(c => c.classList.add("shuffling"));
+  const token = ++shuffleToken;
+  setTimeout(() => {                    // 揺らした後に配る
+    if (token !== shuffleToken) return;
+    drawn = shuffleDraw(SPREADS[spreadType].length);
+    btn.textContent = "カードをめくってください";
+    renderSpread();
+  }, reduce ? 0 : 950);
+});
+renderSpread();
+
+/* ===== きらめき（カードをめくった時） ===== */
+function burst(el){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const r = el.getBoundingClientRect();
+  const b = document.createElement("div"); b.className = "burst";
+  b.style.left = (r.left + r.width/2) + "px"; b.style.top = (r.top + r.height/2) + "px";
+  for (let i = 0; i < 14; i++){
+    const a = (Math.PI*2*i)/14 + Math.random()*.4, d = 50 + Math.random()*50;
+    const s = document.createElement("i");
+    s.style.setProperty("--x", Math.cos(a)*d + "px"); s.style.setProperty("--y", Math.sin(a)*d + "px");
+    s.style.animationDelay = (Math.random()*.12) + "s";
+    b.appendChild(s);
+  }
+  document.body.appendChild(b); setTimeout(() => b.remove(), 1200);
+}
+const _flip = flip;
+flip = function(i, el){ const was = el.classList.contains("flipped"); _flip(i, el); if (!was) setTimeout(() => burst(el), 350); };
+
+/* ===== 舞い散る花びら（背景） ===== */
+(function(){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const p = document.createElement("div"); p.className = "petals"; p.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 9; i++){
+    const e = document.createElement("i");
+    e.style.left = Math.random()*100 + "%";
+    e.style.setProperty("--sx", (Math.random()*80 - 40) + "px");
+    e.style.animationDuration = (11 + Math.random()*9) + "s";
+    e.style.animationDelay = (-Math.random()*16) + "s";
+    e.style.transform = `scale(${.7 + Math.random()*.7})`;
+    p.appendChild(e);
+  }
+  document.body.appendChild(p);
+})();
+
+/* ===== 音楽（Web Audioで生成する環境音。音声ファイル不要）===== */
+const Music = (function(){
+  // イ短調のゆったりしたコード進行（Am - F - C - G）に、鈴のような音が散らばる
+  const CH = [[220,261.63,329.63],[174.61,220,261.63],[261.63,329.63,392],[196,246.94,293.66]];
+  const BAR = 6, VOL = .6;
+  let ctx = null, master, bus, timer = null, t0 = 0, nextBar = 0, nextBell = 0, bar = 0;
+  let wanted = !store.get("muted", false);
+  const btn = $("#musicBtn");
+  function init(){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    ctx = new AC();
+    master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+    bus = ctx.createGain(); bus.connect(master);
+    // 残響代わりのフィードバックディレイ
+    const dly = ctx.createDelay(1); dly.delayTime.value = .42;
+    const fb = ctx.createGain(); fb.gain.value = .42;
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2200;
+    bus.connect(dly); dly.connect(lp); lp.connect(fb); fb.connect(dly); lp.connect(master);
+    return true;
+  }
+  function tone(f, t, dur, type, vol, att, det){
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = f; o.detune.value = det || 0;
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + att);
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + .05);
+  }
+  function pad(ch, t){
+    ch.forEach(f => { tone(f, t, BAR + 1.5, "sine", .05, 2.2, -5); tone(f, t, BAR + 1.5, "triangle", .022, 2.2, 6); });
+    tone(ch[0] / 2, t, BAR + 1, "sine", .09, 1.5);
+  }
+  function bell(f, t){ tone(f, t, 2.6, "sine", .07, .01); tone(f * 2.005, t, 1.2, "sine", .018, .01); }
+  function tick(){
+    if (!ctx || ctx.state !== "running") return;
+    const now = ctx.currentTime;
+    while (nextBar < now + .5){ pad(CH[bar % 4], nextBar); bar++; nextBar += BAR; }
+    while (nextBell < now + .5){
+      const ch = CH[Math.floor(Math.max(0, nextBell - t0) / BAR) % 4];
+      bell(pick(ch) * pick([2, 2, 4]), nextBell);
+      nextBell += pick([.75, .75, 1.5, 2.25]);
+    }
+  }
+  function paint(){ btn.setAttribute("aria-pressed", wanted ? "true" : "false"); btn.setAttribute("aria-label", wanted ? "音楽を止める" : "音楽を流す"); }
+  function play(){
+    if (!ctx && !init()) return;
+    ctx.resume().then(() => {
+      if (!wanted || ctx.state !== "running") return;
+      if (!timer){ t0 = nextBar = nextBell = ctx.currentTime + .1; timer = setInterval(tick, 200); }
+      master.gain.cancelScheduledValues(ctx.currentTime);
+      master.gain.setTargetAtTime(VOL, ctx.currentTime, 1.2);   // ゆっくり立ち上げる
+    }).catch(() => {});
+  }
+  function stop(){
+    if (!ctx) return;
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.setTargetAtTime(0, ctx.currentTime, .15);
+    setTimeout(() => { if (!wanted && ctx) ctx.suspend(); }, 700);
+  }
+  btn.addEventListener("click", () => {
+    wanted = !wanted; store.set("muted", !wanted); paint();
+    wanted ? play() : stop();
+  });
+  // ブラウザは操作があるまで音を出せないので、最初のタップ/キーで開始する
+  const unlock = () => {
+    if (wanted) play();
+    if (ctx && ctx.state === "running"){ ["pointerdown","keydown","touchend"].forEach(e => document.removeEventListener(e, unlock, true)); }
+  };
+  ["pointerdown","keydown","touchend"].forEach(e => document.addEventListener(e, unlock, true));
+  document.addEventListener("visibilitychange", () => {
+    if (!ctx || !wanted) return;
+    document.hidden ? ctx.suspend() : ctx.resume();
+  });
+  paint();
+  if (wanted) play();   // 自動再生が許される環境ならOPと同時に流れる
+  return { get state(){ return ctx ? ctx.state : "none"; }, get wanted(){ return wanted; } };
+})();
+
+/* ===== OP（10秒）。タップでスキップ ===== */
+(function(){
+  const op = $("#op");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ring = $("#opRing"), stars = $("#opStars");
+  ring.innerHTML = TAROT.map((c, i) => {
+    const ang = i * 2.399, rx = 330, ry = 470;                 // 画面の外側から、少しずつ角度を変えて飛んでくる
+    const sx = Math.round(Math.cos(ang) * rx), sy = Math.round(Math.sin(ang) * ry);
+    const dx = (i * 0.5 - 5).toFixed(1), dy = (i * -0.45 + 4).toFixed(1);   // 山を少しずつずらして重ねる
+    const rz = ((i % 2 ? 1 : -1) * (1 + (i * 37 % 5))).toFixed(1);
+    return `<img class="op-card" style="--i:${i};--sx:${sx}px;--sy:${sy}px;--dx:${dx}px;--dy:${dy}px;--rz:${rz}deg" src="${ART[c.name]}" alt="" onerror="this.remove()">`;
+  }).join("");
+  for (let i = 0; i < 46; i++){
+    const s = document.createElement("i");
+    s.style.left = Math.random()*100 + "%"; s.style.top = Math.random()*100 + "%";
+    s.style.animationDelay = (-Math.random()*2.4) + "s"; s.style.animationDuration = (1.8 + Math.random()*2.2) + "s";
+    stars.appendChild(s);
+  }
+  document.body.style.overflow = "hidden";
+  let done = false;
+  function finish(){
+    if (done) return; done = true;
+    clearTimeout(timer);
+    op.remove(); document.body.style.overflow = "";
+  }
+  function skip(){
+    if (done || op.classList.contains("skip")) return;
+    op.classList.add("skip");
+    setTimeout(finish, 380);
+  }
+  op.addEventListener("click", skip);
+  $("#opSkip").addEventListener("click", e => { e.stopPropagation(); skip(); });
+  const timer = setTimeout(finish, reduce ? 2500 : 10000);
+  if (reduce) setTimeout(skip, 2000);
+})();
+
+/* ===== カード図鑑 ===== */
+$("#gallery").innerHTML = TAROT.map((c, i) => `
+  <button class="tcard flipped" style="--d:${i*35}ms" data-k="${i}" aria-label="${c.name}の意味を見る">
+    <div class="inner"><div class="face back"></div>${cardFace(c)}</div>
+  </button>`).join("");
+const modal = $("#modal");
+function openModal(c){
+  $("#mCard").innerHTML = `<div class="tcard flipped"><div class="inner"><div class="face back"></div>${cardFace(c)}</div></div>`;
+  $("#mTitle").textContent = `${c.num}. ${c.name}`;
+  $("#mKw").textContent = c.kw;
+  $("#mUp").textContent = c.up;
+  $("#mRev").textContent = `${c.rkw}：${c.rev}`;
+  modal.hidden = false; $("#mClose").focus();
+}
+function closeModal(){ modal.hidden = true; }
+$("#gallery").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) openModal(TAROT[+b.dataset.k]); });
+$("#mClose").addEventListener("click", closeModal);
+modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+</script>
+</body>
+</html>
