@@ -285,6 +285,7 @@ main section:not([hidden]){animation:tabin .35s ease both}
   <button class="op-skip" id="opSkip" type="button">スキップ</button>
 </div>
 
+<script src="config.js"></script>
 <script>
 /* ===== helpers ===== */
 const $ = s => document.querySelector(s);
@@ -679,10 +680,13 @@ const Music = (function(){
 })();
 
 /* ===== カード図鑑 ===== */
-$("#gallery").innerHTML = TAROT.map((c, i) => `
+function renderGallery(){
+  $("#gallery").innerHTML = TAROT.map((c, i) => `
   <button class="tcard flipped" style="--d:${i*35}ms" data-k="${i}" aria-label="${c.name}の意味を見る">
     <div class="inner"><div class="face back"></div>${cardFace(c)}</div>
   </button>`).join("");
+}
+renderGallery();
 const modal = $("#modal");
 function openModal(c){
   $("#mCard").innerHTML = `<div class="tcard flipped"><div class="inner"><div class="face back"></div>${cardFace(c)}</div></div>`;
@@ -697,6 +701,22 @@ $("#gallery").addEventListener("click", e => { const b = e.target.closest("[data
 $("#mClose").addEventListener("click", closeModal);
 modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+/* ===== Supabase からカードデータを取得（失敗時は上の埋め込みデータのまま動作） ===== */
+(async function loadCards(){
+  const c = window.SUPABASE_CONFIG;
+  if (!c || !c.url || !c.anonKey) return;
+  try{
+    const r = await fetch(`${c.url}/rest/v1/tarot_cards?select=num,name,en,sym,kw,up,rkw,rev&order=idx`, {
+      headers: { apikey: c.anonKey, Authorization: `Bearer ${c.anonKey}` }
+    });
+    if (!r.ok) throw new Error(r.status);
+    const rows = await r.json();
+    if (!Array.isArray(rows) || rows.length !== 22) throw new Error("unexpected rows");
+    TAROT.splice(0, TAROT.length, ...rows);
+    renderGallery();
+  }catch(e){ console.warn("Supabase取得に失敗。埋め込みデータを使用します", e); }
+})();
 </script>
 </body>
 </html>
