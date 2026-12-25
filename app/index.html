@@ -20,7 +20,7 @@
   --r:16px; color-scheme:dark;
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
+html,body{min-height:100%;margin:0}
 body{background:radial-gradient(ellipse at 50% -10%,#254183 0,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;cursor:pointer}
 .app{max-width:430px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
@@ -49,7 +49,7 @@ h1{font-family:var(--f-title);font-size:24px;line-height:1.4;margin:6px 0 4px;fo
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--sunk);border-radius:999px;padding:4px;margin-bottom:16px}
 .seg button{border:0;background:transparent;border-radius:999px;padding:9px;font-weight:700;font-size:14px;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.question{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:12px 14px;font:inherit;margin-bottom:16px}
+.question{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;margin-bottom:16px}
 .spread{display:flex;justify-content:center;gap:10px;min-height:230px;align-items:flex-start;padding:6px 0 14px}
 .slot{display:flex;flex-direction:column;align-items:center;gap:6px;flex:0 1 120px}
 .slot .label{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.08em}
@@ -126,7 +126,7 @@ nav .in{max-width:430px;margin:0 auto;display:grid;grid-auto-flow:column;grid-au
 .petals{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
 .petals i{position:absolute;top:-24px;width:10px;height:8px;background:#F0D48A;border-radius:80% 0 80% 0;opacity:.75;animation:fall linear infinite}
 @keyframes fall{to{transform:translate(var(--sx),110vh) rotate(540deg)}}
-main,header,nav{position:relative;z-index:2}
+main{position:relative;z-index:2}
 .reading{animation:fade .5s ease both}
 
 /* ---------- Gallery / modal ---------- */
@@ -241,7 +241,7 @@ nav button[hidden]{display:none}
         <button aria-pressed="true" data-spread="1">ワンオラクル</button>
         <button aria-pressed="false" data-spread="3">過去・現在・未来</button>
       </div>
-      <input class="question" id="question" placeholder="占いたいこと（任意）例：今の仕事はうまくいく？" maxlength="60">
+      <input class="question" id="question" placeholder="占いたいこと（任意）例：仕事の悩み" maxlength="60">
       <div class="spread" id="spread"></div>
       <p class="hint" id="hint"></p>
       <div class="actions">
