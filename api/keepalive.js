@@ -4,9 +4,8 @@ export default async function handler(req, res) {
   if (secret && req.headers.authorization !== `Bearer ${secret}`) {
     return res.status(401).json({ ok: false, error: "unauthorized" });
   }
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_ANON_KEY;
-  if (!url || !key) return res.status(500).json({ ok: false, error: "missing env" });
+  const url = process.env.SUPABASE_URL || "https://okpwxfgsqwdvtaqikbyg.supabase.co";
+  const key = process.env.SUPABASE_ANON_KEY || "sb_publishable_Pwf_Z31bRhdtM8A2mNW-sA_9HogLv6b"; // 公開前提のキー(app/config.jsと同じ)
   try {
     const r = await fetch(`${url}/rest/v1/tarot_cards?select=idx&limit=1`, {
       headers: { apikey: key, Authorization: `Bearer ${key}` },
