@@ -106,7 +106,7 @@ h1{font-family:var(--f-title);font-size:24px;line-height:1.4;margin:6px 0 4px;fo
 
 /* ---------- Bottom nav ---------- */
 nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav .in{max-width:430px;margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr)}
+nav .in{max-width:430px;margin:0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
 
 /* ---------- Animations ---------- */
 .tcard.dealt:not(.flipped){animation:deal .55s cubic-bezier(.2,.9,.3,1.2) both var(--d,0ms),float 3s ease-in-out infinite calc(.6s + var(--d,0ms))}
@@ -211,6 +211,13 @@ main section:not([hidden]){animation:tabin .35s ease both}
 @media (prefers-reduced-motion:reduce){
   main section,.tcard.aura .front,.reading,.reading .kw,.summary::after,.modal .mcard .inner{animation:none!important}
 }
+.textbtn{display:block;margin:12px auto;background:none;border:0;color:inherit;opacity:.8;text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;padding:8px}
+nav button[hidden]{display:none}
+.moods{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.moods button,.donebtn{border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer}
+.moods button[aria-pressed="true"],.donebtn[aria-pressed="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:700}
+.care{font-size:12px;opacity:.75}
+.reflect .question{width:100%;box-sizing:border-box;margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -229,7 +236,7 @@ main section:not([hidden]){animation:tabin .35s ease both}
     <!-- タロット -->
     <section id="tarot">
       <h1>LLAGタロット占い</h1>
-      <p class="lead">大アルカナ22枚から、心を静めて引きましょう。</p>
+      <p class="lead">カードをきっかけに今の気持ちをふり返り、今日の小さな一歩を見つけましょう。</p>
       <div class="seg" role="group" aria-label="スプレッド">
         <button aria-pressed="true" data-spread="1">ワンオラクル</button>
         <button aria-pressed="false" data-spread="3">過去・現在・未来</button>
@@ -248,6 +255,18 @@ main section:not([hidden]){animation:tabin .35s ease both}
       <h1>カード図鑑</h1>
       <p class="lead">大アルカナ22枚の一覧です。タップすると意味を読めます。</p>
       <div class="gallery" id="gallery"></div>
+    </section>
+
+    <!-- 記録（iOSアプリのみ・有料） -->
+    <section id="kiroku" hidden>
+      <h1>占いの記録</h1>
+      <div id="paywall" hidden>
+        <p class="lead">占いは毎日無料です。記録の保管は <b id="price">¥300</b> の買い切りで、購入後の占い結果・気分・メモ・今日の一歩がこの端末に残り、いつでも見返せます。</p>
+        <div class="actions"><button class="btn" id="buyBtn">記録の保管を購入する</button></div>
+        <button class="textbtn" id="restoreBtn">購入を復元する</button>
+      </div>
+      <p class="hint" id="recMsg" role="status"></p>
+      <div class="readings" id="records"></div>
     </section>
   </main>
 
@@ -271,6 +290,10 @@ main section:not([hidden]){animation:tabin .35s ease both}
       <button data-tab="zukan">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2"/></svg>
         カード図鑑
+      </button>
+      <button data-tab="kiroku" id="recTab" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3.5h12v17l-6-3.5-6 3.5z"/></svg>
+        記録
       </button>
     </div>
   </nav>
@@ -463,6 +486,7 @@ function flip(i, el){
       if (token !== shuffleToken) return;
       drawn.forEach((_, k) => addReading(k));
       if (drawn.length > 1) addSummary();
+      addReflection(saveRecord());
       document.querySelectorAll("#readings .reading").forEach((r, k) => r.style.animationDelay = (k * 150) + "ms");
       $("#readings").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900);
@@ -701,6 +725,112 @@ $("#gallery").addEventListener("click", e => { const b = e.target.closest("[data
 $("#mClose").addEventListener("click", closeModal);
 modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+/* ===== 記録の保管（iOSアプリのみ。購入状態と保存はネイティブ側が管理） ===== */
+function records(msg){ return window.webkit?.messageHandlers?.records?.postMessage(msg); }
+function saveRecord(){
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  records({ cmd:"save", entry:{
+    id, step: todayStep(),
+    date: new Date().toISOString(),
+    question: $("#question").value.trim(),
+    cards: drawn.map((d, i) => ({ pos: SPREADS[spreadType][i], num: d.card.num, name: d.card.name,
+      reversed: d.reversed, kw: d.reversed ? d.card.rkw : d.card.kw, text: d.reversed ? d.card.rev : d.card.up }))
+  }});
+  return id;
+}
+
+/* ===== 今日のふり返り（ライフサポート） ===== */
+// 大アルカナの順（0愚者〜21世界）。[正位置, 逆位置] の「今日の小さな一歩」
+const STEPS = [
+  ["気になっていたことを、5分だけ始めてみる","出かける前や始める前に、持ち物と予定を一度確認する"],
+  ["思いついたアイデアを1つ書き出す","いちばん小さくできる作業を1つだけ終わらせる"],
+  ["静かな時間を5分つくり、気持ちを書いてみる","考え事を紙に出して、いったん頭を休める"],
+  ["自分が喜ぶことを1つする","今日の出費や甘えたい気持ちを一度見直す"],
+  ["今日やることを3つに絞って順番を決める","誰かの意見を1つ、そのまま聞いてみる"],
+  ["詳しい人に1つ質問してみる","「こうすべき」を1つ手放してみる"],
+  ["大切な人に感謝をひとこと伝える","迷っていることの優先順位を書いてみる"],
+  ["後回しにしていた用事を1つ片づける","手を止めて、目的をもう一度確かめる"],
+  ["言いにくいことを、やわらかい言葉で伝える","できたことを3つ思い出して自分をほめる"],
+  ["一人で散歩して、考えを整理する","誰かに短いメッセージを送ってみる"],
+  ["いつもと違う道や方法を試してみる","急がず、今日は準備にあてる"],
+  ["事実と気持ちを分けて書いてみる","決める前に、反対側の見方も考える"],
+  ["困りごとを別の角度から言い直してみる","無理して続けていることを1つ休む"],
+  ["使わなくなった物を1つ手放す","変えたいことを1つだけ言葉にする"],
+  ["食事と睡眠の時間をいつも通りに整える","休憩の時間を先に予定へ入れる"],
+  ["つい続けてしまう習慣を1時間やめてみる","やめたい習慣から離れる工夫を1つする"],
+  ["予定が変わっても困らない余白をつくる","気がかりなことを早めに誰かへ相談する"],
+  ["叶えたいことを1つ書いて、目に入る所に置く","理想を小さく分けて、最初の一つを選ぶ"],
+  ["寝る前に深呼吸を3回して、早めに休む","分かったことと分からないことを分けて書く"],
+  ["外の光を浴びて、笑える時間をつくる","無理に元気を出さず、好きな飲み物で一息つく"],
+  ["一度あきらめたことを見直してみる","先延ばしの決めごとに、期限を1つ付ける"],
+  ["やり遂げたことを振り返り、自分をねぎらう","仕上げの残りを1つだけ進める"]
+];
+const MOODS = ["とても良い","良い","ふつう","疲れ気味","つらい"];
+function todayStep(){
+  const d = drawn[drawn.length > 1 ? 1 : 0];   // 3枚引きは「現在」のカード
+  return STEPS[TAROT.findIndex(c => c.name === d.card.name)][d.reversed ? 1 : 0];
+}
+function addReflection(id){
+  const el = document.createElement("div");
+  el.className = "card reading reflect";
+  el.style.order = 10;
+  el.innerHTML = `
+    <h3>今日のふり返り</h3>
+    <div class="kw">今日の小さな一歩</div>
+    <p>${todayStep()}</p>
+    <div class="kw" id="moodLabel">今の気分は？</div>
+    <div class="moods" role="group" aria-labelledby="moodLabel">${MOODS.map(m => `<button type="button" aria-pressed="false">${m}</button>`).join("")}</div>
+    <p class="care" hidden>つらい気持ちが続くときは、身近な人や専門の相談窓口に話してみてください。</p>
+    <input class="question" maxlength="100" placeholder="ひとことメモ（任意）" aria-label="ひとことメモ">
+    ${window.webkit?.messageHandlers?.records ? `<p class="care">「記録の保管」を購入済みなら、気分とメモも記録に残ります。</p>` : ""}`;
+  el.querySelectorAll(".moods button").forEach(b => b.addEventListener("click", () => {
+    el.querySelectorAll(".moods button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    el.querySelector(".care").hidden = b.textContent !== "つらい";
+    records({ cmd:"update", id, fields:{ mood: b.textContent } });
+  }));
+  el.querySelector("input").addEventListener("change", e => records({ cmd:"update", id, fields:{ memo: e.target.value.trim() } }));
+  $("#readings").appendChild(el);
+}
+const REC_MSG = { cancel:"", pending:"購入は承認待ちです。承認されると使えるようになります。",
+  unavailable:"いまは購入できません。通信状態を確認して、あとでもう一度お試しください。",
+  none:"復元できる購入はありませんでした。", error:"処理できませんでした。もう一度お試しください。" };
+async function showRecords(cmd = "state", extra = {}){
+  const s = await records({ cmd, ...extra });
+  if (!s) return;
+  $("#price").textContent = s.price;
+  $("#paywall").hidden = s.unlocked;
+  $("#recMsg").textContent = REC_MSG[s.status] || (s.unlocked && !s.records.length ? "まだ記録はありません。占うとここに残ります。" : "");
+  $("#records").innerHTML = s.records.map(r => `
+    <div class="card reading">
+      <div class="top"><span class="pos">${escapeHTML(new Date(r.date).toLocaleString("ja-JP", { year:"numeric", month:"long", day:"numeric", hour:"2-digit", minute:"2-digit" }))}</span></div>
+      ${r.question ? `<p>「${escapeHTML(r.question)}」</p>` : ""}
+      ${r.cards.map(c => `<h3>${escapeHTML(c.pos)}：${escapeHTML(c.num)}. ${escapeHTML(c.name)}（${c.reversed ? "逆位置" : "正位置"}）</h3><div class="kw">${escapeHTML(c.kw)}</div><p>${escapeHTML(c.text)}</p>`).join("")}
+      ${r.step ? `<div class="kw">今日の小さな一歩</div><p>${escapeHTML(r.step)}</p>
+      <button class="donebtn" data-done="${escapeHTML(r.id)}" aria-pressed="${!!r.done}">${r.done ? "✓ できた" : "できたら押す"}</button>` : ""}
+      ${r.mood ? `<p>気分：${escapeHTML(r.mood)}</p>` : ""}
+      ${r.memo ? `<p>メモ：${escapeHTML(r.memo)}</p>` : ""}
+      <button class="textbtn" data-del="${escapeHTML(r.id)}">この記録を削除</button>
+    </div>`).join("");
+}
+if (window.webkit?.messageHandlers?.records){
+  $("#recTab").hidden = false;
+  $("#recTab").addEventListener("click", () => showRecords());
+  $("#restoreBtn").addEventListener("click", () => showRecords("restore"));
+  $("#buyBtn").addEventListener("click", async e => {
+    e.target.disabled = true;
+    try{ await showRecords("buy"); } finally { e.target.disabled = false; }
+  });
+  $("#records").addEventListener("click", e => {
+    const done = e.target.closest("[data-done]");
+    if (done) return showRecords("update", { id: done.dataset.done, fields:{ done: done.getAttribute("aria-pressed") !== "true" } });
+    const b = e.target.closest("[data-del]");
+    if (!b) return;
+    if (b.dataset.sure) showRecords("delete", { id: b.dataset.del });
+    else { b.dataset.sure = "1"; b.textContent = "もう一度タップで削除します"; }
+  });
+  if (!$("#kiroku").hidden) showRecords();
+}
 
 /* ===== Supabase からカードデータを取得（失敗時は上の埋め込みデータのまま動作） ===== */
 (async function loadCards(){

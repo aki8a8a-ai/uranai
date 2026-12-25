@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Scheme version="1.7">
+  <BuildAction><BuildActionEntries><BuildActionEntry buildForRunning="YES" buildForArchiving="YES"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="T01" BuildableName="LLAGTarot.app" BlueprintName="LLAGTarot" ReferencedContainer="container:LLAGTarot.xcodeproj"/></BuildActionEntry></BuildActionEntries></BuildAction>
+  <LaunchAction buildConfiguration="Debug">
+    <BuildableProductRunnable><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="T01" BuildableName="LLAGTarot.app" BlueprintName="LLAGTarot" ReferencedContainer="container:LLAGTarot.xcodeproj"/></BuildableProductRunnable>
+    <StoreKitConfigurationFileReference identifier="../../Products.storekit"/>
+  </LaunchAction>
+  <ArchiveAction buildConfiguration="Release"/>
+</Scheme>

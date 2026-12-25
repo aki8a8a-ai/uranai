@@ -1,0 +1,32 @@
+// !$*UTF8*$!
+{
+ archiveVersion = 1; classes = {}; objectVersion = 56;
+ objects = {
+  A05 = {isa = PBXBuildFile; fileRef = F06; };
+  F06 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Records.swift; sourceTree = "<group>"; };
+  A01 = {isa = PBXBuildFile; fileRef = F01; };
+  A02 = {isa = PBXBuildFile; fileRef = F02; };
+  A03 = {isa = PBXBuildFile; fileRef = F03; };
+  A04 = {isa = PBXBuildFile; fileRef = F04; };
+  F01 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LLAGTarotApp.swift; sourceTree = "<group>"; };
+  F02 = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+  F03 = {isa = PBXFileReference; lastKnownFileType = folder; name = app; path = ../app; sourceTree = SOURCE_ROOT; };
+  F04 = {isa = PBXFileReference; lastKnownFileType = folder; name = assets; path = ../assets; sourceTree = SOURCE_ROOT; };
+  F05 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+  P01 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LLAGTarot.app; sourceTree = BUILT_PRODUCTS_DIR; };
+  G01 = {isa = PBXGroup; children = (G02, F03, F04, G03); sourceTree = "<group>"; };
+  G02 = {isa = PBXGroup; children = (F01, F06, F02, F05); path = LLAGTarot; sourceTree = "<group>"; };
+  G03 = {isa = PBXGroup; children = (P01); name = Products; sourceTree = "<group>"; };
+  S01 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A01, A05); runOnlyForDeploymentPostprocessing = 0; };
+  R01 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A02, A03, A04); runOnlyForDeploymentPostprocessing = 0; };
+  T01 = {isa = PBXNativeTarget; buildConfigurationList = L02; buildPhases = (S01, R01); buildRules = (); dependencies = (); name = LLAGTarot; productName = LLAGTarot; productReference = P01; productType = "com.apple.product-type.application"; };
+  J01 = {isa = PBXProject; attributes = {LastUpgradeCheck = 2730; }; buildConfigurationList = L01; compatibilityVersion = "Xcode 14.0"; developmentRegion = ja; hasScannedForEncodings = 0; knownRegions = (ja, Base); mainGroup = G01; productRefGroup = G03; projectDirPath = ""; projectRoot = ""; targets = (T01); };
+  C01 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SWIFT_VERSION = 5.0; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; ONLY_ACTIVE_ARCH = YES; }; };
+  C02 = {isa = XCBuildConfiguration; name = Release; buildSettings = {SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SWIFT_VERSION = 5.0; SWIFT_COMPILATION_MODE = wholemodule; }; };
+  C03 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {PRODUCT_NAME = "$(TARGET_NAME)"; PRODUCT_BUNDLE_IDENTIFIER = com.likelifeagames.llagtarot; DEVELOPMENT_TEAM = NCL2A25T2B; CODE_SIGN_STYLE = Automatic; INFOPLIST_FILE = LLAGTarot/Info.plist; ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; TARGETED_DEVICE_FAMILY = 1; MARKETING_VERSION = 1.0; CURRENT_PROJECT_VERSION = 2; }; };
+  C04 = {isa = XCBuildConfiguration; name = Release; buildSettings = {PRODUCT_NAME = "$(TARGET_NAME)"; PRODUCT_BUNDLE_IDENTIFIER = com.likelifeagames.llagtarot; DEVELOPMENT_TEAM = NCL2A25T2B; CODE_SIGN_STYLE = Automatic; INFOPLIST_FILE = LLAGTarot/Info.plist; ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; TARGETED_DEVICE_FAMILY = 1; MARKETING_VERSION = 1.0; CURRENT_PROJECT_VERSION = 2; }; };
+  L01 = {isa = XCConfigurationList; buildConfigurations = (C01, C02); defaultConfigurationName = Release; };
+  L02 = {isa = XCConfigurationList; buildConfigurations = (C03, C04); defaultConfigurationName = Release; };
+ };
+ rootObject = J01;
+}
